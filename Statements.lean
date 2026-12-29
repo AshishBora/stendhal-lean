@@ -36,6 +36,16 @@ open Stendhal
 #check @Stendhal.not_both_earlier
 #check @Stendhal.backwardKnightDeg_le_four
 
+-- 6. Multi-Player & Directed-Enmity Stendhal Systems (Paper 2)
+#check @Stendhal.spiralCoord_step_unit
+#check @Stendhal.spiralCoord_parity
+#check @Stendhal.placeAt_spec
+#check @Stendhal.placeAt_injective
+#check @Stendhal.even_parity_decoupling
+#check @Stendhal.k_player_vazir_interlocking
+#check @Stendhal.k_player_vazir_odd_empty
+#check @Stendhal.source_player_zero_empty
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -71,6 +81,49 @@ example : knightShellCount 12 = 51 ∧ knightBoxCount 6 = 53 := by
 example : 3 * knightBoxCount 6 + 9 * 1 + 1 = (2 * 6 + 1) * (2 * 6 + 1) :=
   knight_density_one_third_exact 1 (by omega)
 
+/-- Non-vacuity witness for `even_parity_decoupling`: heterogeneous 2-player Fers `(1,1)` vs Aspbad `(2,2)`. -/
+def fersVsAspbadSys : StendhalSystem where
+  k := 2
+  hk := by omega
+  moves := fun i =>
+    if i.val = 0 then [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+    else [(2, 2), (2, -2), (-2, 2), (-2, -2)]
+  enmity := fun j i => j != i
+
+example : ∀ t : Nat, placeAt fersVsAspbadSys t = t :=
+  even_parity_decoupling fersVsAspbadSys (by decide)
+    (fun ⟨jv, hjv⟩ ⟨iv, hiv⟩ h => by
+      simp only [fersVsAspbadSys, bne_iff_ne, ne_eq, Fin.mk.injEq] at h hjv hiv ⊢
+      omega)
+    (fun ⟨jv, hjv⟩ m hm => by
+      simp only [fersVsAspbadSys] at hjv hm
+      rcases (by omega : jv = 0 ∨ jv = 1) with rfl | rfl <;>
+        (simp only [↓reduceIte, Nat.one_ne_zero, List.mem_cons, List.not_mem_nil, or_false] at hm;
+         rcases hm with rfl | rfl | rfl | rfl <;> decide))
+
+/-- Non-vacuity witness for `k_player_vazir_interlocking`: 3-player symmetric Vazir `(1,0)`. -/
+def threePlayerVazirSys : StendhalSystem where
+  k := 3
+  hk := by omega
+  moves := fun _ => [(1, 0), (-1, 0), (0, 1), (0, -1)]
+  enmity := fun j i => j != i
+
+example : ∀ t : Nat, placeAt threePlayerVazirSys t = 2 * t :=
+  k_player_vazir_interlocking threePlayerVazirSys (by decide)
+    (fun _ m hm => by simp [threePlayerVazirSys] at hm; rcases hm with rfl | rfl | rfl | rfl <;> decide)
+    (fun _ => by simp [threePlayerVazirSys])
+    (fun j i hne => bne_iff_ne.mpr hne)
+
+/-- Non-vacuity witness for `source_player_zero_empty`: 2-player one-way enmity (Black Vazir → Red Vazir). -/
+def oneWayVazirSys : StendhalSystem where
+  k := 2
+  hk := by omega
+  moves := fun _ => [(1, 0), (-1, 0), (0, 1), (0, -1)]
+  enmity := fun j i => j.val == 0 && i.val == 1
+
+example : ∀ n : Nat, ∃ t : Nat, t < 2 * (n + 1) ∧ placeAt oneWayVazirSys t = n :=
+  source_player_zero_empty oneWayVazirSys ⟨0, by decide⟩ (fun j => by simp [oneWayVazirSys])
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -87,5 +140,13 @@ example : 3 * knightBoxCount 6 + 9 * 1 + 1 = (2 * 6 + 1) * (2 * 6 + 1) :=
 #print axioms Stendhal.knightBoxCount_exact_6m
 #print axioms Stendhal.knight_density_one_third_exact
 #print axioms Stendhal.backwardKnightDeg_le_four
+#print axioms Stendhal.spiralCoord_step_unit
+#print axioms Stendhal.spiralCoord_parity
+#print axioms Stendhal.placeAt_spec
+#print axioms Stendhal.placeAt_injective
+#print axioms Stendhal.even_parity_decoupling
+#print axioms Stendhal.k_player_vazir_interlocking
+#print axioms Stendhal.k_player_vazir_odd_empty
+#print axioms Stendhal.source_player_zero_empty
 
 end StendhalStatements
