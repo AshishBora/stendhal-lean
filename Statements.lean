@@ -59,6 +59,29 @@ open Stendhal
 #check @Stendhal.fq_knight_shell_count
 #check @Stendhal.fq_knight_box_count_exact
 
+-- 8. Trapped (a, b)-Leapers on ℤ² and ℕ² (Paper 4: Dilation, Escape, Transitions, & A316667 Cert)
+#check @Stendhal.infiniteWalk_unique
+#check @Stendhal.not_both_infinite_and_finite
+#check @Stendhal.spiralIdx_scale_lt
+#check @Stendhal.z2_infiniteWalk_scale
+#check @Stendhal.z2_finiteWalk_scale
+#check @Stendhal.z2_orth_escape
+#check @Stendhal.fq_orth_escape_odd
+#check @Stendhal.fq_orth_escape_even
+#check @Stendhal.z2_fers_eq_diamond
+#check @Stendhal.z2_diag_escape
+#check @Stendhal.fq_diag_trapped_odd
+#check @Stendhal.fq_diag_trapped_even
+#check @Stendhal.verifyZ2Trapped_sound
+#check @Stendhal.verifyFqTrapped_sound
+#check @Stendhal.a316667_knight_trapped
+#check @Stendhal.scaled_knight_trapped
+#check @Stendhal.fq_knight_trapped
+#check @Stendhal.fq_camel_trapped
+#check @Stendhal.fq_zebra_trapped
+#check @Stendhal.fq_giraffe_trapped
+#check @Stendhal.fq_antelope_trapped
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -151,6 +174,27 @@ example : fqLfmis (fqLeaperAdj 2 1) (10, 0) = true ∧ fqLfmis (fqLeaperAdj 2 1)
 example : 2 * fqKnightBoxCount 10 + 20 = 11 * 11 + 11 % 2 :=
   fq_knight_box_count_exact 10 (by omega)
 
+/-- Non-vacuity witnesses for Track 4 Trapped Leapers (escape, 6/8-step trap, A316667 & scaled knights). -/
+example : IsInfiniteGreedyWalk (leaperAdj 3 0) spiralIdx (0, 0) (fun t => scalePt 3 (spiralCoord t)) :=
+  z2_orth_escape 3 (by omega)
+
+example : IsInfiniteGreedyWalk (leaperAdj 2 2) spiralIdx (0, 0) (fun t => scalePt 2 (diamondCoord t)) :=
+  z2_diag_escape 2 (by omega)
+
+example : IsFiniteTrappedWalk (fqLeaperAdj 3 3) fqIdx (0, 0) 6 (fqDiagOddPath 3) ∧
+          fqIdx (fqDiagOddPath 3 6) + 1 = 49 :=
+  fq_diag_trapped_odd 3 (by omega) (by decide)
+
+example : IsFiniteTrappedWalk (fqLeaperAdj 2 2) fqIdx (0, 0) 8 (fqDiagEvenPath 2) ∧
+          fqIdx (fqDiagEvenPath 2 8) + 1 = 65 :=
+  fq_diag_trapped_even 2 (by omega) (by decide)
+
+example : spiralIdx (a316667_knight_pathT.get 2015) + 1 = 2084 :=
+  a316667_knight_trapped.2.2
+
+example : scalePt 3 (a316667_knight_pathT.get 2015) = (30, 69) :=
+  (scaled_knight_trapped 3 (by omega)).2
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -185,5 +229,22 @@ example : 2 * fqKnightBoxCount 10 + 20 = 11 * 11 + 11 % 2 :=
 #print axioms Stendhal.fq_knight_self_healing
 #print axioms Stendhal.fq_knight_shell_count
 #print axioms Stendhal.fq_knight_box_count_exact
+#print axioms Stendhal.spiralIdx_scale_lt
+#print axioms Stendhal.z2_infiniteWalk_scale
+#print axioms Stendhal.z2_finiteWalk_scale
+#print axioms Stendhal.z2_orth_escape
+#print axioms Stendhal.fq_orth_escape_odd
+#print axioms Stendhal.fq_orth_escape_even
+#print axioms Stendhal.z2_fers_eq_diamond
+#print axioms Stendhal.z2_diag_escape
+#print axioms Stendhal.fq_diag_trapped_odd
+#print axioms Stendhal.fq_diag_trapped_even
+#print axioms Stendhal.a316667_knight_trapped
+#print axioms Stendhal.scaled_knight_trapped
+#print axioms Stendhal.fq_knight_trapped
+#print axioms Stendhal.fq_camel_trapped
+#print axioms Stendhal.fq_zebra_trapped
+#print axioms Stendhal.fq_giraffe_trapped
+#print axioms Stendhal.fq_antelope_trapped
 
 end StendhalStatements

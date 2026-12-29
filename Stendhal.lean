@@ -6,3 +6,5 @@ import Stendhal.Knight
 import Stendhal.BackwardDegree
 import Stendhal.MultiPlayer
 import Stendhal.FirstQuadrant
+import Stendhal.TrappedLeaper
+import Stendhal.TrappedCerts
