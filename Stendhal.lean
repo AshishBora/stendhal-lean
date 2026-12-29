@@ -5,3 +5,4 @@ import Stendhal.Diagonal
 import Stendhal.Knight
 import Stendhal.BackwardDegree
 import Stendhal.MultiPlayer
+import Stendhal.FirstQuadrant

@@ -46,6 +46,19 @@ open Stendhal
 #check @Stendhal.k_player_vazir_odd_empty
 #check @Stendhal.source_player_zero_empty
 
+-- 7. First-Quadrant Boustrophedon Spiral & OEIS A392181 Self-Healing Transition (Paper 3)
+#check @Stendhal.fqIdx_fqCoord
+#check @Stendhal.fqCoord_fqIdx
+#check @Stendhal.fqCoord_step_unit
+#check @Stendhal.fqCoord_parity
+#check @Stendhal.fqLfmis_unique
+#check @Stendhal.fq_orth_eq_lfmis
+#check @Stendhal.fq_fers_eq_even_y
+#check @Stendhal.fq_knight_eq_lfmis
+#check @Stendhal.fq_knight_self_healing
+#check @Stendhal.fq_knight_shell_count
+#check @Stendhal.fq_knight_box_count_exact
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -124,6 +137,20 @@ def oneWayVazirSys : StendhalSystem where
 example : ∀ n : Nat, ∃ t : Nat, t < 2 * (n + 1) ∧ placeAt oneWayVazirSys t = n :=
   source_player_zero_empty oneWayVazirSys ⟨0, by decide⟩ (fun j => by simp [oneWayVazirSys])
 
+/-- Non-vacuity witnesses for First-Quadrant `A392181` self-healing & `(a,0)` / `(1,1)` leapers. -/
+example : fqLfmis (fqLeaperAdj 3 0) (3, 3) = true := by
+  rw [fq_orth_eq_lfmis 3 (by omega)]; decide
+
+example : fqLfmis (fqLeaperAdj 1 1) (7, 4) = true := by
+  rw [fq_fers_eq_even_y]; decide
+
+example : fqLfmis (fqLeaperAdj 2 1) (10, 0) = true ∧ fqLfmis (fqLeaperAdj 2 1) (10, 1) = false := by
+  exact ⟨by rw [fq_knight_self_healing 10 0 (by omega)]; decide,
+         by rw [fq_knight_self_healing 10 1 (by omega)]; decide⟩
+
+example : 2 * fqKnightBoxCount 10 + 20 = 11 * 11 + 11 % 2 :=
+  fq_knight_box_count_exact 10 (by omega)
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -148,5 +175,15 @@ example : ∀ n : Nat, ∃ t : Nat, t < 2 * (n + 1) ∧ placeAt oneWayVazirSys t
 #print axioms Stendhal.k_player_vazir_interlocking
 #print axioms Stendhal.k_player_vazir_odd_empty
 #print axioms Stendhal.source_player_zero_empty
+#print axioms Stendhal.fqIdx_fqCoord
+#print axioms Stendhal.fqCoord_step_unit
+#print axioms Stendhal.fqCoord_parity
+#print axioms Stendhal.fqLfmis_unique
+#print axioms Stendhal.fq_orth_eq_lfmis
+#print axioms Stendhal.fq_fers_eq_even_y
+#print axioms Stendhal.fq_knight_eq_lfmis
+#print axioms Stendhal.fq_knight_self_healing
+#print axioms Stendhal.fq_knight_shell_count
+#print axioms Stendhal.fq_knight_box_count_exact
 
 end StendhalStatements
