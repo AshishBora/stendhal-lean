@@ -82,6 +82,23 @@ open Stendhal
 #check @Stendhal.fq_giraffe_trapped
 #check @Stendhal.fq_antelope_trapped
 
+-- 9. r-Tolerance / Threshold Stendhal on ℤ² and ℕ² (Paper 5)
+#check @Stendhal.z2TolLfmis_unique
+#check @Stendhal.fqTolLfmis_unique
+#check @Stendhal.z2_not_both_earlier_gen
+#check @Stendhal.z2_backwardDeg_le_half
+#check @Stendhal.z2_tolLfmis_saturates
+#check @Stendhal.fq_not_both_earlier_gen
+#check @Stendhal.fq_backwardDeg_le_half
+#check @Stendhal.fq_tolLfmis_saturates
+#check @Stendhal.z2_vazir_tol2_eq
+#check @Stendhal.fq_vazir_tol2_eq
+#check @Stendhal.fq_fers_tol2_eq
+#check @Stendhal.fq_knight_tol2_eq
+#check @Stendhal.fq_knight_tol2_self_healing
+#check @Stendhal.fq_knight_tol2_shell_count
+#check @Stendhal.fq_knight_tol2_box_count_exact
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -195,6 +212,26 @@ example : spiralIdx (a316667_knight_pathT.get 2015) + 1 = 2084 :=
 example : scalePt 3 (a316667_knight_pathT.get 2015) = (30, 69) :=
   (scaled_knight_trapped 3 (by omega)).2
 
+/-- Non-vacuity witnesses for Track 5 `r`-Tolerance / Threshold Stendhal. -/
+example : z2TolLfmis (symMoveList [(2, 1), (2, -1), (1, 2), (1, -2)]) 5 (10, -7) = true :=
+  z2_tolLfmis_saturates [(2, 1), (2, -1), (1, 2), (1, -2)] 5 (by decide) (10, -7)
+
+example : fqTolLfmis (symMoveList [(2, 1), (2, -1), (1, 2), (1, -2)]) 5 (10, 7) = true :=
+  fq_tolLfmis_saturates [(2, 1), (2, -1), (1, 2), (1, -2)] 5 (by decide) (10, 7)
+
+example : z2TolLfmis tolVazirMoves 2 (3, 0) = true ∧ z2TolLfmis tolVazirMoves 2 (-3, 0) = false := by
+  rw [z2_vazir_tol2_eq, z2_vazir_tol2_eq]; decide
+
+example : fqTolLfmis tolVazirMoves 2 (5, 0) = true ∧ fqTolLfmis tolFersMoves 2 (5, 5) = true := by
+  rw [fq_vazir_tol2_eq, fq_fers_tol2_eq]; decide
+
+example : fqTolLfmis tolKnightMoves 2 (10, 0) = false ∧ fqTolLfmis tolKnightMoves 2 (10, 1) = true := by
+  exact ⟨by rw [fq_knight_tol2_self_healing 10 0 (by omega)]; decide,
+         by rw [fq_knight_tol2_self_healing 10 1 (by omega)]; decide⟩
+
+example : 2 * fqKnightTol2BoxCount 10 + 11 % 2 = 11 * 11 + 8 :=
+  fq_knight_tol2_box_count_exact 10 (by omega)
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -246,5 +283,20 @@ example : scalePt 3 (a316667_knight_pathT.get 2015) = (30, 69) :=
 #print axioms Stendhal.fq_zebra_trapped
 #print axioms Stendhal.fq_giraffe_trapped
 #print axioms Stendhal.fq_antelope_trapped
+#print axioms Stendhal.z2TolLfmis_unique
+#print axioms Stendhal.fqTolLfmis_unique
+#print axioms Stendhal.z2_not_both_earlier_gen
+#print axioms Stendhal.z2_backwardDeg_le_half
+#print axioms Stendhal.z2_tolLfmis_saturates
+#print axioms Stendhal.fq_not_both_earlier_gen
+#print axioms Stendhal.fq_backwardDeg_le_half
+#print axioms Stendhal.fq_tolLfmis_saturates
+#print axioms Stendhal.z2_vazir_tol2_eq
+#print axioms Stendhal.fq_vazir_tol2_eq
+#print axioms Stendhal.fq_fers_tol2_eq
+#print axioms Stendhal.fq_knight_tol2_eq
+#print axioms Stendhal.fq_knight_tol2_self_healing
+#print axioms Stendhal.fq_knight_tol2_shell_count
+#print axioms Stendhal.fq_knight_tol2_box_count_exact
 
 end StendhalStatements
