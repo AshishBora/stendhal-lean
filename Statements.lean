@@ -99,6 +99,24 @@ open Stendhal
 #check @Stendhal.fq_knight_tol2_shell_count
 #check @Stendhal.fq_knight_tol2_box_count_exact
 
+-- 10. Track 2A: Seed-Induced Unjamming, Rectangular-Spiral Trichotomy, & Hexagonal Glinski Rosette (Paper 6)
+#check @Stendhal.seededLfmis_unique
+#check @Stendhal.seed_m1_m1_eq_even_cb
+#check @Stendhal.seed_2_m1_eq_odd_cb
+#check @Stendhal.seed_m1_2_eq_odd_cb
+#check @Stendhal.rectIdx_rectCoord
+#check @Stendhal.rectCoord_rectIdx
+#check @Stendhal.rect_knight_ge3_eq
+#check @Stendhal.rect_knight_2_eq
+#check @Stendhal.r2CumFormula_3m
+#check @Stendhal.r2_density_five_twelfths_exact
+#check @Stendhal.hexIdx_hexCoord
+#check @Stendhal.hexCoord_hexIdx
+#check @Stendhal.hex_glinski_3col_indep
+#check @Stendhal.hex_glinski_eq_rosette
+#check @Stendhal.hexCumFormula_5m
+#check @Stendhal.hex_density_seven_twentyfifths_exact
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -232,6 +250,28 @@ example : fqTolLfmis tolKnightMoves 2 (10, 0) = false ∧ fqTolLfmis tolKnightMo
 example : 2 * fqKnightTol2BoxCount 10 + 11 % 2 = 11 * 11 + 8 :=
   fq_knight_tol2_box_count_exact 10 (by omega)
 
+/-- Non-vacuity witnesses for Track 2A (1-knight seed unjamming, rectangular spiral trichotomy, & hexagonal Glinski rosette). -/
+example : seededLfmis knightAdjB [(-1, -1)] (10, 4) = true ∧
+          seededLfmis knightAdjB [(-1, -1)] (10, 5) = false := by
+  rw [seed_m1_m1_eq_even_cb, seed_m1_m1_eq_even_cb]; decide
+
+example : seededLfmis knightAdjB [(2, -1)] (10, 5) = true ∧
+          seededLfmis knightAdjB [(-1, 2)] (10, 5) = true := by
+  rw [seed_2_m1_eq_odd_cb, seed_m1_2_eq_odd_cb]; decide
+
+example : rectLfmis 3 knightAdjB (10, 6) = true ∧ rectLfmis 7 knightAdjB (10, 5) = false := by
+  rw [rect_knight_ge3_eq 3 (by omega), rect_knight_ge3_eq 7 (by omega)]; decide
+
+example : rectLfmis 2 knightAdjB (-5, -5) = true ∧ rectLfmis 2 knightAdjB (4, 0) = true ∧
+          12 * r2CumFormula (3 * 5) + 30 * 5 = 5 * ((6 * 5 + 1) * (6 * 5 + 2)) + 26 := by
+  refine ⟨by rw [rect_knight_2_eq]; decide, by rw [rect_knight_2_eq]; decide,
+          r2_density_five_twelfths_exact 5 (by omega)⟩
+
+example : hexLfmis glinskiAdj (5, 0) = true ∧ hexLfmis glinskiAdj (2, 0) = false ∧
+          25 * hexCumFormula (5 * 4) = 7 * (1 + 3 * (5 * 4) * (5 * 4 + 1)) + 120 * 4 + 18 := by
+  refine ⟨by rw [hex_glinski_eq_rosette]; decide, by rw [hex_glinski_eq_rosette]; decide,
+          hex_density_seven_twentyfifths_exact 4⟩
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -298,5 +338,21 @@ example : 2 * fqKnightTol2BoxCount 10 + 11 % 2 = 11 * 11 + 8 :=
 #print axioms Stendhal.fq_knight_tol2_self_healing
 #print axioms Stendhal.fq_knight_tol2_shell_count
 #print axioms Stendhal.fq_knight_tol2_box_count_exact
+#print axioms Stendhal.seededLfmis_unique
+#print axioms Stendhal.seed_m1_m1_eq_even_cb
+#print axioms Stendhal.seed_2_m1_eq_odd_cb
+#print axioms Stendhal.seed_m1_2_eq_odd_cb
+#print axioms Stendhal.rectIdx_rectCoord
+#print axioms Stendhal.rectCoord_rectIdx
+#print axioms Stendhal.rect_knight_ge3_eq
+#print axioms Stendhal.rect_knight_2_eq
+#print axioms Stendhal.r2CumFormula_3m
+#print axioms Stendhal.r2_density_five_twelfths_exact
+#print axioms Stendhal.hexIdx_hexCoord
+#print axioms Stendhal.hexCoord_hexIdx
+#print axioms Stendhal.hex_glinski_3col_indep
+#print axioms Stendhal.hex_glinski_eq_rosette
+#print axioms Stendhal.hexCumFormula_5m
+#print axioms Stendhal.hex_density_seven_twentyfifths_exact
 
 end StendhalStatements

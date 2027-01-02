@@ -9,3 +9,4 @@ import Stendhal.FirstQuadrant
 import Stendhal.TrappedLeaper
 import Stendhal.TrappedCerts
 import Stendhal.Tolerance
+import Stendhal.NonSquareAndSeeds
