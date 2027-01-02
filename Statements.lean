@@ -125,6 +125,19 @@ open Stendhal
 #check @Stendhal.a308884_color4_infinite
 #check @Stendhal.a308884_cumulative_partition
 
+-- 12. Track 2C: Rule 110 Turing Universality, All-256 ECA Embedding & P-Completeness (Paper 8)
+#check @Stendhal.rule110_nor_decomp
+#check @Stendhal.spiralIdx_lt_north_cone
+#check @Stendhal.diagIdx_lt_of_step
+#check @Stendhal.rule110Adj_symm
+#check @Stendhal.rule110Adj_irrefl_and_radius2
+#check @Stendhal.rule110BackNbrs_iff
+#check @Stendhal.rule110Adj_spiral_causal
+#check @Stendhal.rule110_seed_row_init
+#check @Stendhal.rule110_spiral_simulation
+#check @Stendhal.eca_universal_spiral_simulation
+#check @Stendhal.nor_circuit_lfmis_eq
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -294,6 +307,33 @@ example : (48 * 5 * 5 + 5 * 5) + (48 * 5 * 5 - 4 * 5 + 1) + (32 * 5 * 5 + 11 * 5
           (16 * 5 * 5 + 5 * 5 + 15) + (7 * 5 - 6) = (12 * 5 + 1) * (12 * 5 + 1) :=
   (a308884_cumulative_partition 5 (by omega)).1
 
+/-- Non-vacuity witnesses for Track 2C (Rule 110 4-species radius-2 spiral LFMIS, all-256 ECA, & NOR-circuit). -/
+example : spiralRule110 3 (fun x => x == 0) (0, 20) = ecaIter rule110 (fun x => x == 0) 2 0 :=
+  rule110_spiral_simulation 3 (fun x => x == 0) 2 0 (by decide)
+
+example : spiralEca (fun a _ c => a != c) 2 (fun x => x == 0) (0, 40) =
+          ecaIter (fun a _ c => a != c) (fun x => x == 0) 2 0 :=
+  eca_universal_spiral_simulation (fun a _ c => a != c) 2 (fun x => x == 0) 2 0 (by decide)
+
+/-- Concrete 3-gate NOR circuit (`gate 2 = NOR(gate 0, gate 1)`). -/
+def sampleNorCircuit : NorCircuit where
+  n := 3
+  pred := fun i => if i == 2 then [0, 1] else []
+  dag := fun i j hj => by
+    by_cases h : (i == 2) = true
+    · simp only [h, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hj
+      simp only [beq_iff_eq] at h; omega
+    · rw [if_neg h] at hj; cases hj
+
+example : lfmisNorCircuit sampleNorCircuit (fun _ => false) 2 = true := by
+  have h0 : evalNorCircuit sampleNorCircuit (fun _ => false) 0 = false := by rw [evalNorCircuit]; rfl
+  have h1 : evalNorCircuit sampleNorCircuit (fun _ => false) 1 = false := by rw [evalNorCircuit]; rfl
+  rw [nor_circuit_lfmis_eq, evalNorCircuit]
+  have hp2 : sampleNorCircuit.pred 2 = [0, 1] := rfl
+  rw [hp2]
+  simp only [List.any_cons, List.any_nil, Bool.or_false,
+             show (0 : Nat) < 2 by decide, show (1 : Nat) < 2 by decide, ↓reduceDIte, h0, h1]; rfl
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -382,5 +422,16 @@ example : (48 * 5 * 5 + 5 * 5) + (48 * 5 * 5 - 4 * 5 + 1) + (32 * 5 * 5 + 11 * 5
 #print axioms Stendhal.a308884_color4_iff
 #print axioms Stendhal.a308884_color4_infinite
 #print axioms Stendhal.a308884_cumulative_partition
+#print axioms Stendhal.rule110_nor_decomp
+#print axioms Stendhal.spiralIdx_lt_north_cone
+#print axioms Stendhal.diagIdx_lt_of_step
+#print axioms Stendhal.rule110Adj_symm
+#print axioms Stendhal.rule110Adj_irrefl_and_radius2
+#print axioms Stendhal.rule110BackNbrs_iff
+#print axioms Stendhal.rule110Adj_spiral_causal
+#print axioms Stendhal.rule110_seed_row_init
+#print axioms Stendhal.rule110_spiral_simulation
+#print axioms Stendhal.eca_universal_spiral_simulation
+#print axioms Stendhal.nor_circuit_lfmis_eq
 
 end StendhalStatements

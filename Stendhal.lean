@@ -12,3 +12,4 @@ import Stendhal.Tolerance
 import Stendhal.NonSquareAndSeeds
 import Stendhal.FullColoringCert
 import Stendhal.FullColoring
+import Stendhal.Rule110Universality
