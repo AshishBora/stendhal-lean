@@ -10,3 +10,5 @@ import Stendhal.TrappedLeaper
 import Stendhal.TrappedCerts
 import Stendhal.Tolerance
 import Stendhal.NonSquareAndSeeds
+import Stendhal.FullColoringCert
+import Stendhal.FullColoring

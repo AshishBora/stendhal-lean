@@ -117,6 +117,14 @@ open Stendhal
 #check @Stendhal.hexCumFormula_5m
 #check @Stendhal.hex_density_seven_twentyfifths_exact
 
+-- 11. Track 1: OEIS A308884 Full 5-Color First-Fit Spiral Knight Coloring (Paper 7)
+#check @Stendhal.a308884_eq_cert
+#check @Stendhal.a308884_radial_period6
+#check @Stendhal.a308884_le_four
+#check @Stendhal.a308884_color4_iff
+#check @Stendhal.a308884_color4_infinite
+#check @Stendhal.a308884_cumulative_partition
+
 -- ============================================================================
 -- Mandatory Non-Vacuity Witnesses (proving all theorem hypotheses are inhabited)
 -- ============================================================================
@@ -272,6 +280,20 @@ example : hexLfmis glinskiAdj (5, 0) = true ∧ hexLfmis glinskiAdj (2, 0) = fal
   refine ⟨by rw [hex_glinski_eq_rosette]; decide, by rw [hex_glinski_eq_rosette]; decide,
           hex_density_seven_twentyfifths_exact 4⟩
 
+/-- Non-vacuity witnesses for Track 1 (OEIS `A308884` full 5-color First-Fit spiral knight coloring). -/
+example : a308884 (0, 0) = 0 ∧ a308884 (2, 1) = 1 ∧ a308884 (62, 4) = 4 ∧ a308884 (100, 100) ≤ 4 := by
+  refine ⟨by rw [a308884_eq_cert _ (by decide)]; decide,
+          by rw [a308884_eq_cert _ (by decide)]; decide,
+          a308884_color4_infinite 10 (by omega),
+          a308884_le_four (100, 100)⟩
+
+example : a308884 (40, 35) = a308884 (34, 29) :=
+  a308884_radial_period6 (40, 35) (by decide)
+
+example : (48 * 5 * 5 + 5 * 5) + (48 * 5 * 5 - 4 * 5 + 1) + (32 * 5 * 5 + 11 * 5 - 9) +
+          (16 * 5 * 5 + 5 * 5 + 15) + (7 * 5 - 6) = (12 * 5 + 1) * (12 * 5 + 1) :=
+  (a308884_cumulative_partition 5 (by omega)).1
+
 -- ============================================================================
 -- Axiom Audit (must be standard axioms only: no `Lean.ofReduceBool`, no `sorryAx`)
 -- ============================================================================
@@ -354,5 +376,11 @@ example : hexLfmis glinskiAdj (5, 0) = true ∧ hexLfmis glinskiAdj (2, 0) = fal
 #print axioms Stendhal.hex_glinski_eq_rosette
 #print axioms Stendhal.hexCumFormula_5m
 #print axioms Stendhal.hex_density_seven_twentyfifths_exact
+#print axioms Stendhal.a308884_eq_cert
+#print axioms Stendhal.a308884_radial_period6
+#print axioms Stendhal.a308884_le_four
+#print axioms Stendhal.a308884_color4_iff
+#print axioms Stendhal.a308884_color4_infinite
+#print axioms Stendhal.a308884_cumulative_partition
 
 end StendhalStatements
